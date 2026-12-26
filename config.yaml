@@ -1,0 +1,27 @@
+http_listen_addr: ":6060"
+introspection_addr: ":8089"
+log_level: info
+
+# The password comes from PGPASSWORD (set in compose.yaml)
+indexer:
+  connstring: "host=postgres port=5432 user=clair dbname=clair sslmode=disable"
+  migrations: true
+
+matcher:
+  connstring: "host=postgres port=5432 user=clair dbname=clair sslmode=disable"
+  migrations: true
+
+notifier:
+  connstring: "host=postgres port=5432 user=clair dbname=clair sslmode=disable"
+  migrations: true
+  webhook:
+    target: "http://localhost:8000/"
+    callback: "http://clair:6060/notifier/api/v1/notification/"
+
+# Fewer sources = faster first update. Add rhel, aws, oracle, suse, photon if needed.
+updaters:
+  sets:
+    - alpine
+    - debian
+    - ubuntu
+    - osv

@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:16
+    environment:
+      POSTGRES_USER: clair
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: clair
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clair -d clair"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  clair:
+    image: quay.io/projectquay/clair:${CLAIR_VERSION}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      CLAIR_MODE: combo
+      CLAIR_CONF: /etc/clair/config.yaml
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./config.yaml:/etc/clair/config.yaml:ro,z
+    # No authentication is configured, so listen on localhost only
+    ports:
+      - "127.0.0.1:6060:6060"
+      - "127.0.0.1:8089:8089"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
