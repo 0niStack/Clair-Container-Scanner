@@ -8,7 +8,10 @@ ORDER = ["Critical", "High", "Medium", "Low", "Negligible", "Unknown"]
 
 
 def findings(report):
+    if not report:
+        sys.exit("ERROR: Clair returned an empty report (null). The scan failed; check the Clair logs.")
     packages = report.get("packages") or {}
+
     vulns = report.get("vulnerabilities") or {}
     rows = set()
     for pkg_id, vuln_ids in (report.get("package_vulnerabilities") or {}).items():
